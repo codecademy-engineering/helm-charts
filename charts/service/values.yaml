@@ -59,6 +59,8 @@ envKeyValue: {}
 
 autoscaling:
   enabled: false
+  # Optional autoscaling/v2 rules. Leave empty to use Kubernetes defaults.
+  behavior: {}
 
 keda:
   enabled: false
