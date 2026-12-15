@@ -71,6 +71,8 @@ hostAliases: []
 
 affinity: {}
 
+topologySpreadConstraints: []
+
 volumes: {}
 persistentVolumeClaims: []
 
