@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - test/chart-release-auth
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,3 +25,42 @@ jobs:
         uses: helm/chart-releaser-action@cae68fefc6b5f367a0275617c9f83181ba54714f # v1.7.0
         env:
           CR_TOKEN: "${{ secrets.CR_TOKEN }}"
+
+  test-release:
+    if: github.ref == 'refs/heads/test/chart-release-auth'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check access to releases and Pages using the job token
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export GH_TOKEN="$CR_TOKEN"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch' | grep -Fx gh-pages
+          gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .status
+
+      - name: Install chart-releaser without publishing
+        uses: helm/chart-releaser-action@cae68fefc6b5f367a0275617c9f83181ba54714f
+        with:
+          install_only: true
+
+      - name: Package the pending chart and check a temporary index
+        run: |
+          base=$(git describe --tags --abbrev=0 HEAD~)
+          echo "Last release $base"
+          git diff --name-only "$base" HEAD -- charts/service | grep -Fx charts/service/Chart.yaml
+          cr package charts/service
+          test -s .cr-release-packages/service-1.11.0.tgz
+          git show origin/gh-pages:index.yaml > "$RUNNER_TEMP/current.yaml"
+          helm repo index .cr-release-packages --merge "$RUNNER_TEMP/current.yaml"
+          helm show chart .cr-release-packages/service-1.11.0.tgz | grep -Fx 'version: 1.11.0'
+          grep -F 'service-1.11.0.tgz' .cr-release-packages/index.yaml
