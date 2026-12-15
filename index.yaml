@@ -613,6 +613,18 @@ entries:
     version: 0.1.0
   service:
   - apiVersion: v2
+    created: "2026-12-15T23:54:31.857637971Z"
+    description: A generic k8s service chart
+    digest: 33021dc82bf655d4d5a0b4ba645b99d361b71c0819470b3cb2d92a9bd53a0878
+    maintainers:
+    - email: devops@codecademy.com
+      name: devops
+    name: service
+    type: application
+    urls:
+    - https://github.com/codecademy-engineering/helm-charts/releases/download/service-1.11.0/service-1.11.0.tgz
+    version: 1.11.0
+  - apiVersion: v2
     created: "2026-04-03T18:13:16.263406832Z"
     description: A generic k8s service chart
     digest: b71ccd6ba958ed32f9a999ddef601ff65558bb46a1082f0c4048eeb6b3c405ce
@@ -1620,4 +1632,4 @@ entries:
     urls:
     - https://github.com/codecademy-engineering/helm-charts/releases/download/service-0.1.0/service-0.1.0.tgz
     version: 0.1.0
-generated: "2026-04-03T18:13:16.263783841Z"
+generated: "2026-12-15T23:54:31.858060185Z"
